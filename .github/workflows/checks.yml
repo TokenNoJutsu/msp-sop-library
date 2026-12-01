@@ -1,0 +1,72 @@
+# SOP safety checks. Runs on pull requests only, read-only token, no secrets.
+# Actions and tools are pinned by full commit hash or checksum, with the release in a
+# comment. Pins read from the upstream repositories on 2026-12-01: recheck the release
+# notes before enabling, and update pins only in a reviewed pull request.
+name: sop-checks
+on:
+  pull_request:
+    paths: ["sops/**", "templates/**", "tools/**", ".github/**"]
+permissions:
+  contents: read
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0   # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Scanner self-test
+        run: python3 tests/run_samples.py
+      - name: SOP safety scan
+        run: |
+          python3 tools/sop_scan.py --report sops/ templates/ > scan-report.md || code=$?
+          cat scan-report.md >> "$GITHUB_STEP_SUMMARY"
+          # 1 = blocking finding. 2 = flags only: allowed, reviewers must accept them.
+          if [ "${code:-0}" = "1" ] || [ "${code:-0}" = "3" ]; then exit 1; fi
+      - name: Changed-file endpoint diff
+        run: |
+          base="${{ github.event.pull_request.base.sha }}"
+          for f in $(git diff --name-only --diff-filter=M "$base" HEAD -- 'sops/*.md' 'sops/**/*.md'); do
+            git show "$base:$f" > /tmp/old.md
+            echo "#### $f" >> "$GITHUB_STEP_SUMMARY"
+            python3 tools/sop_scan.py --diff /tmp/old.md "$f" | sed -n '1,/^## SOP safety scan/p' >> "$GITHUB_STEP_SUMMARY" || true
+          done
+  powershell-lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Extract PowerShell blocks (copied as text, never run)
+        run: python3 tools/extract_code.py --lang powershell --out extracted sops/ templates/
+      - name: PSScriptAnalyzer on extracted blocks
+        shell: pwsh
+        run: |
+          if (-not (Get-ChildItem ./extracted -Filter *.ps1 -ErrorAction SilentlyContinue)) { Write-Host "No PowerShell blocks"; exit 0 }
+          Install-Module PSScriptAnalyzer -RequiredVersion 1.25.0 -Repository PSGallery -Scope CurrentUser -Force
+          Invoke-ScriptAnalyzer -Path ./extracted -Recurse -Severity Warning,Error -EnableExit
+  secrets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: gitleaks on the pull request's commits (pinned release, checksum verified)
+        env:
+          GL_VERSION: "8.30.1"
+          GL_SHA256: "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb"
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          f="gitleaks_${GL_VERSION}_linux_x64.tar.gz"
+          curl -sSfL -o "$f" "https://github.com/gitleaks/gitleaks/releases/download/v${GL_VERSION}/$f"
+          echo "${GL_SHA256}  $f" | sha256sum -c -
+          tar -xzf "$f" gitleaks
+          ./gitleaks git --log-opts="${BASE}..HEAD" --redact --no-banner --exit-code 1 .

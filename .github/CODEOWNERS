@@ -1,0 +1,7 @@
+# Every path needs a maintainer. Executable content needs two (set in branch rules:
+# "Require review from Code Owners" plus 2 required approvals on sops/).
+# Owner for now; add a maintainers team when the library opens to contributors.
+*                       @TokenNoJutsu
+/sops/                  @TokenNoJutsu
+/tools/                 @TokenNoJutsu
+/.github/               @TokenNoJutsu
