@@ -2,6 +2,10 @@
 
 <!-- One or two sentences. Which SOP, and why. -->
 
+## Section
+
+- [ ] My changes are only under `community/<area>/<slug>.md` (required for outside contributors)
+
 ## Type of change
 
 - [ ] Prose only (wording, steps with no code)

@@ -3,7 +3,7 @@
 
 Every file in tests/samples/bad is named <category>__<what>.md and must produce
 at least one finding of that category. Every file in tests/samples/good must
-produce no findings at all. Also checks that the real sops/ and templates/ are clean.
+produce no findings at all. Also checks that the real curated/, community/ and templates/ are clean.
 """
 import sys
 from pathlib import Path
@@ -21,7 +21,8 @@ for p in bad:
     if want not in cats:
         fails += 1
         print(f"MISSED  {p.name}: wanted {want}, got {sorted(cats) or 'nothing'}")
-good = sorted((ROOT / "tests/samples/good").glob("*.md")) + sorted((ROOT / "sops").rglob("*.md")) \
+good = sorted((ROOT / "tests/samples/good").glob("*.md")) + sorted((ROOT / "curated").rglob("*.md")) \
+    + sorted(x for x in (ROOT / "community").rglob("*.md") if x != ROOT / "community/README.md") \
     + sorted((ROOT / "templates").glob("*.md"))
 for p in good:
     got = sop_scan.scan_doc(str(p), p.read_text(encoding="utf-8"))

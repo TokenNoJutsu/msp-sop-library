@@ -7,8 +7,8 @@ Scans SOP Markdown files for things that must never reach the live library
 Exit codes: 0 clean, 1 at least one BLOCK, 2 FLAGs only, 3 usage error.
 Standard library only. Python 3.9+.
 
-    python3 tools/sop_scan.py sops/
-    python3 tools/sop_scan.py --report sops/
+    python3 tools/sop_scan.py curated/ community/
+    python3 tools/sop_scan.py --report curated/ community/
     python3 tools/sop_scan.py --diff old.md new.md
 """
 from __future__ import annotations
@@ -411,7 +411,7 @@ def collect(paths: list) -> list:
     for p in paths:
         p = Path(p)
         if p.is_dir():
-            files.extend(sorted(p.rglob("*.md")))
+            files.extend(sorted(x for x in p.rglob("*.md") if x != p / "README.md"))  # only a section's own README is skipped
         elif p.suffix == ".md":
             files.append(p)
     return files

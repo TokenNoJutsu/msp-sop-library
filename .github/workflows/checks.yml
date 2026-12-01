@@ -5,10 +5,34 @@
 name: sop-checks
 on:
   pull_request:
-    paths: ["sops/**", "templates/**", "tools/**", ".github/**"]
 permissions:
   contents: read
 jobs:
+  path-guard:
+    # Curated SOPs, tools, templates and site files are maintainer-only.
+    # Pull requests from anyone else may only add or change community/<area>/<slug>.md.
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Community pull requests stay inside community/
+        env:
+          ASSOC: ${{ github.event.pull_request.author_association }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          case "$ASSOC" in
+            OWNER|MEMBER|COLLABORATOR) echo "Maintainer pull request ($ASSOC): no path limit."; exit 0 ;;
+          esac
+          bad=$(git diff --name-only "$BASE" HEAD | grep -Ev '^community/[a-z0-9-]+/[a-z0-9-]+\.md$' || true)
+          if [ -n "$bad" ]; then
+            echo "::error::Community pull requests may only add or change community/<area>/<slug>.md. These files are maintainer-only:"
+            echo "$bad"
+            exit 1
+          fi
+          echo "All changed files are community SOPs."
   scan:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -24,14 +48,14 @@ jobs:
         run: python3 tests/run_samples.py
       - name: SOP safety scan
         run: |
-          python3 tools/sop_scan.py --report sops/ templates/ > scan-report.md || code=$?
+          python3 tools/sop_scan.py --report curated/ community/ templates/ > scan-report.md || code=$?
           cat scan-report.md >> "$GITHUB_STEP_SUMMARY"
           # 1 = blocking finding. 2 = flags only: allowed, reviewers must accept them.
           if [ "${code:-0}" = "1" ] || [ "${code:-0}" = "3" ]; then exit 1; fi
       - name: Changed-file endpoint diff
         run: |
           base="${{ github.event.pull_request.base.sha }}"
-          for f in $(git diff --name-only --diff-filter=M "$base" HEAD -- 'sops/*.md' 'sops/**/*.md'); do
+          for f in $(git diff --name-only --diff-filter=M "$base" HEAD -- 'curated/**/*.md' 'community/**/*.md'); do
             git show "$base:$f" > /tmp/old.md
             echo "#### $f" >> "$GITHUB_STEP_SUMMARY"
             python3 tools/sop_scan.py --diff /tmp/old.md "$f" | sed -n '1,/^## SOP safety scan/p' >> "$GITHUB_STEP_SUMMARY" || true
@@ -44,7 +68,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Extract PowerShell blocks (copied as text, never run)
-        run: python3 tools/extract_code.py --lang powershell --out extracted sops/ templates/
+        run: python3 tools/extract_code.py --lang powershell --out extracted curated/ community/ templates/
       - name: PSScriptAnalyzer on extracted blocks
         shell: pwsh
         run: |

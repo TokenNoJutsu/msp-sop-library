@@ -1,7 +1,12 @@
-# Every path needs a maintainer. Executable content needs two (set in branch rules:
-# "Require review from Code Owners" plus 2 required approvals on sops/).
-# Owner for now; add a maintainers team when the library opens to contributors.
+# Two sections:
+#   curated/    written and maintained by MSP Stockroom only. The path-guard check
+#               fails any pull request from outside contributors that touches it.
+#   community/  open to pull requests from anyone, reviewed before merge.
+# Executable content needs two approvals (branch rules: "Require review from Code
+# Owners" plus 2 required approvals). Add a maintainers team when the library opens.
 *                       @TokenNoJutsu
-/sops/                  @TokenNoJutsu
+/curated/               @TokenNoJutsu
+/community/             @TokenNoJutsu
+/templates/             @TokenNoJutsu
 /tools/                 @TokenNoJutsu
 /.github/               @TokenNoJutsu

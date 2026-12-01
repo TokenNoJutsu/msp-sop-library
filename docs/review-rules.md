@@ -1,6 +1,19 @@
 # Review rules
 
-Every change is a pull request. Nobody, maintainers included, pushes to `main`.
+Every change is a pull request. Once the library opens, nobody, maintainers
+included, pushes to `main`.
+
+## Two sections
+
+| Section | Who writes it | Who can change it | Site label |
+| --- | --- | --- | --- |
+| `curated/` | MSP Stockroom | Maintainers only. The path-guard check fails outside pull requests that touch it. | "Curated by MSP Stockroom" |
+| `community/` | Anyone with a GitHub account | Anyone, by pull request, after scan and review | "Community SOP", with contributors and review date |
+
+Outside contributors may only add or change `community/<area>/<slug>.md`. Fixes to
+curated SOPs come in as issues, and a maintainer makes the change. A community SOP
+is never moved into `curated/` without being rewritten and re-reviewed by a
+maintainer.
 
 ## Who must approve
 

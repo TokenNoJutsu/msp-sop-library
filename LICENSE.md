@@ -4,7 +4,7 @@ This repository uses three licenses.
 
 | What | License |
 | --- | --- |
-| SOP prose (everything outside fenced code blocks in `sops/` and `templates/`) | Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0) |
+| SOP prose (everything outside fenced code blocks in `curated/`, `community/` and `templates/`) | Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0) |
 | Code and configuration inside fenced code blocks in SOPs | MIT No Attribution (MIT-0) |
 | Site build and tooling (`tools/`, `tests/`, `.github/`, site code) | MIT |
 

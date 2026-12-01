@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Copy fenced code blocks out of SOP Markdown so linters can read them.
 
-Usage: python3 tools/extract_code.py --lang powershell --out extracted sops/ templates/
+Usage: python3 tools/extract_code.py --lang powershell --out extracted curated/ community/ templates/
 
 Only copies text. Nothing extracted is ever run: the CI job passes these files
 to PSScriptAnalyzer, which parses them without executing them.
@@ -53,7 +53,7 @@ def main(argv=None):
     count = 0
     for root in a.paths:
         root = Path(root)
-        files = [root] if root.is_file() else sorted(root.rglob("*.md"))
+        files = [root] if root.is_file() else sorted(x for x in root.rglob("*.md") if x != root / "README.md")
         for f in files:
             for n, (info, line, body) in enumerate(blocks(f.read_text(encoding="utf-8")), 1):
                 if info not in names or not body.strip():

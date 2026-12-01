@@ -3,6 +3,19 @@
 Thanks for helping keep MSP runbooks current. The library is only useful if
 admins can trust what they paste, so the rules are strict.
 
+## Where your SOP goes
+
+The library has two sections. **Community SOPs** (`community/`) are open to
+everyone: that is where your pull request goes. **Curated SOPs** (`curated/`) are
+written and maintained by MSP Stockroom only, and a check closes off any pull
+request from outside contributors that touches them, or `tools/`, `templates/`
+or `.github/`. Spotted a problem in a curated SOP? Open an issue, or follow
+SECURITY.md if it could cause harm.
+
+Put a new SOP at `community/<area>/<slug>.md`, for example
+`community/firewalls/review-inbound-rules.md`. Lower-case letters, digits and
+hyphens only.
+
 ## Before you start
 
 - Use the template in `templates/sop-template.md`. One task per SOP.
@@ -18,7 +31,7 @@ admins can trust what they paste, so the rules are strict.
 - No download-and-run, no encoded commands, no disabling protections without a
   stated reason and a Rollback step.
 - Say what you tested it on in `tested_on`.
-- Run the scan before you open a PR: `python3 tools/sop_scan.py sops/`
+- Run the scan before you open a PR: `python3 tools/sop_scan.py community/`
 
 ## Pull requests
 
