@@ -114,7 +114,7 @@ RULES = [
     ("new-privilege", FLAG, "adds an account or admin rights",
      r"add-localgroupmember[^\n]*administrators|net\s+localgroup\s+administrators\s+[^\n]*/add|"
      r"\bnew-localuser\b|\bnet\s+user\s+\S+\s+[^\n]*/add|add-adgroupmember|new-aduser\b|"
-     r"domain admins|enterprise admins|new-(azuread|mg)serviceprincipal|oauth2permissiongrant|"
+     r"domain admins|enterprise admins|new-(azuread|mg)serviceprincipal|(new|update)-(azuread|mg(beta)?)oauth2permissiongrant|oauth2permissiongrants\b[^\n]*\b(post|patch)\b|\b(post|patch)\b[^\n]*oauth2permissiongrants|"
      r"new-mgapplication|approleassignment|\bsudoers\b|usermod\s+-a?g\s+(sudo|wheel)"),
     # Weakened defenses
     ("weakened-defenses", FLAG, "turns off or weakens a protection",
