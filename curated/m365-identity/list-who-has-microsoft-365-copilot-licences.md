@@ -52,7 +52,7 @@ foreach ($sku in $skus) {
     $holders = Get-MgUser -All -ConsistencyLevel eventual -CountVariable holderCount `
         -Filter "assignedLicenses/any(x:x/skuId eq $($sku.SkuId))" `
         -Property DisplayName, UserPrincipalName, AccountEnabled, Department
-    Write-Host "$($sku.SkuPartNumber): $holderCount users"
+    '{0}: {1} users' -f $sku.SkuPartNumber, $holderCount
     $holders | Select-Object DisplayName, UserPrincipalName, AccountEnabled, Department
 }
 ```
