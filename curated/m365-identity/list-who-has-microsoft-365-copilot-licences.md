@@ -49,12 +49,11 @@ $skus | Select-Object SkuPartNumber, SkuId,
 
 ```powershell
 foreach ($sku in $skus) {
-    $n = 0
-    Get-MgUser -All -ConsistencyLevel eventual -CountVariable n `
+    $holders = Get-MgUser -All -ConsistencyLevel eventual -CountVariable holderCount `
         -Filter "assignedLicenses/any(x:x/skuId eq $($sku.SkuId))" `
-        -Property DisplayName, UserPrincipalName, AccountEnabled, Department |
-        Select-Object @{ n = 'Licence'; e = { $sku.SkuPartNumber } },
-            DisplayName, UserPrincipalName, AccountEnabled, Department
+        -Property DisplayName, UserPrincipalName, AccountEnabled, Department
+    Write-Host "$($sku.SkuPartNumber): $holderCount users"
+    $holders | Select-Object DisplayName, UserPrincipalName, AccountEnabled, Department
 }
 ```
 
