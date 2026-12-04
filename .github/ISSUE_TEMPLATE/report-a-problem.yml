@@ -1,0 +1,45 @@
+name: Report a problem with an SOP
+description: Something in an SOP is wrong, out of date or unsafe.
+title: "Problem: <SOP title>"
+labels: ["sop-problem"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for flagging this. If following the SOP could cause harm (data loss,
+        an outage or a security gap), please follow SECURITY.md instead of opening a
+        public issue.
+
+        Never paste anything real: no client names, hostnames, public IPs, domains,
+        tenant IDs, usernames or screenshots from a real environment.
+  - type: input
+    id: sop
+    attributes:
+      label: Which SOP?
+      description: The page address on mspstockroom.com or the file path in this repo.
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What kind of problem?
+      options:
+        - A step is wrong
+        - A menu or setting has moved or been renamed
+        - It is out of date
+        - Something is missing
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: What happened, and what should it say?
+      description: Which step, what you saw, and what you think the fix is.
+    validations:
+      required: true
+  - type: input
+    id: tested
+    attributes:
+      label: Where you saw it
+      description: Product and version, or the date you looked at the admin portal.
